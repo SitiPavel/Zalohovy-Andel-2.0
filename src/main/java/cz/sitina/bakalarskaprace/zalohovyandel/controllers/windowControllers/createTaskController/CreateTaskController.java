@@ -32,6 +32,8 @@ public class CreateTaskController {
     @FXML protected void initialize() {
         GuiUtility.setupCharacterLimit(tfName, lbNameLettersCount, maxLettersCount_name);
         GuiUtility.setupCharacterLimit(taDescription, lbDescriptLettersCount, maxLettersCount_Desc);
+        // OPRAVENO: Garantovaná minimální výška jezdce posuvníku v poli popisu úlohy
+        GuiUtility.enforceMinScrollBarThumbSize(taDescription);
     }
 
     @FXML

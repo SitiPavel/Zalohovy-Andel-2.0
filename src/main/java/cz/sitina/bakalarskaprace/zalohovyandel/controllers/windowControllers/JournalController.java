@@ -6,6 +6,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.models.datPacks.JournalItemDataPa
 import cz.sitina.bakalarskaprace.zalohovyandel.models.taskType.TaskModel;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -35,6 +36,9 @@ public class JournalController {
 
     @FXML
     private void initialize() {
+        // OPRAVENO: Garantovaná minimální výška jezdce posuvníku v přehledu žurnálu
+        GuiUtility.enforceMinScrollBarThumbSize(lvJournalContainer);
+
         lvJournalContainer.setCellFactory(listView -> new ListCell<>() {
             // Proměnné pro držení FXML grafiky a Controlleru pro konkrétní buňku
             private Node fxmlRoot;

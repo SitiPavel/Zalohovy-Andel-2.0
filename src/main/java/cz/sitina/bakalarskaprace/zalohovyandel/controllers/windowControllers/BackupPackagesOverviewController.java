@@ -7,12 +7,14 @@ import cz.sitina.bakalarskaprace.zalohovyandel.models.taskType.EncryptedBackupTa
 import cz.sitina.bakalarskaprace.zalohovyandel.services.DatabaseManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Utility;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.FlowPane;
@@ -23,6 +25,8 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class BackupPackagesOverviewController {
+    @FXML
+    private ScrollPane spPackagesContainer;
     @FXML
     private FlowPane fpToggleButtonContainer;
 
@@ -42,6 +46,8 @@ public class BackupPackagesOverviewController {
     private void initialize() {
         fpToggleButtonContainer.setHgap(10);
         fpToggleButtonContainer.setVgap(10);
+        // OPRAVENO: Garantovaná minimální výška jezdce posuvníku v historii balíčků záloh
+        GuiUtility.enforceMinScrollBarThumbSize(spPackagesContainer);
     }
 
     @FXML

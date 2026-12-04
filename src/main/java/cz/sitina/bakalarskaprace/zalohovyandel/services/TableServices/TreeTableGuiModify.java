@@ -5,11 +5,9 @@ import cz.sitina.bakalarskaprace.zalohovyandel.models.datPacks.BlockedFileTreeRo
 import cz.sitina.bakalarskaprace.zalohovyandel.models.enums.CompareOperations;
 import cz.sitina.bakalarskaprace.zalohovyandel.models.taskType.TaskModel;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.popupSevice.TreeTableContextMenuService;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.IconManagerUtility;
-import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -262,88 +260,9 @@ public class TreeTableGuiModify {
 
     }
 
-    private static final String MIN_THUMB_ATTACHED_KEY = "zalohovyAndel.minScrollBarThumbAttached";
-
-    /**
-     * Programově zajistí minimální výšku jezdce (thumb) vertikálního posuvníku pro scrollovatelné komponenty
-     * (TreeTableView, TableView, ListView, TreeView, ScrollPane).
-     * Řeší chování JavaFX ScrollBarSkin, který při tisících řádků zmenší jezdec pod viditelnou mez
-     * a ignoruje CSS pravidlo -fx-min-height na .thumb.
-     *
-     * @param scrollableControl cílová scrollovatelná komponenta (např. TreeTableView)
-     * @param minThumbHeightPx  minimální garantovaná výška jezdce v pixelech (např. 24.0)
-     */
+    // OPRAVENO: Delegace na centralizovanou metodu v GuiUtility
     public void enforceMinScrollBarThumbSize(Control scrollableControl, double minThumbHeightPx) {
-        if (scrollableControl == null || minThumbHeightPx <= 0) {
-            return;
-        }
-
-        Runnable tryAttach = () -> attachMinThumbToVerticalScrollBar(scrollableControl, minThumbHeightPx);
-
-        if (scrollableControl.getSkin() != null) {
-            Platform.runLater(tryAttach);
-        }
-
-        scrollableControl.skinProperty().addListener((obs, oldSkin, newSkin) -> {
-            if (newSkin != null) {
-                Platform.runLater(tryAttach);
-            }
-        });
-
-        scrollableControl.sceneProperty().addListener((obs, oldScene, newScene) -> {
-            if (newScene != null) {
-                Platform.runLater(tryAttach);
-            }
-        });
-    }
-
-    private static void attachMinThumbToVerticalScrollBar(Control scrollableControl, double minThumbHeightPx) {
-        for (Node node : scrollableControl.lookupAll(".scroll-bar")) {
-            if (node instanceof ScrollBar scrollBar && scrollBar.getOrientation() == Orientation.VERTICAL) {
-                if (Boolean.TRUE.equals(scrollBar.getProperties().get(MIN_THUMB_ATTACHED_KEY))) {
-                    continue;
-                }
-                scrollBar.getProperties().put(MIN_THUMB_ATTACHED_KEY, Boolean.TRUE);
-
-                final boolean[] adjusting = {false};
-                Runnable enforceMinVisibleAmount = () -> {
-                    if (adjusting[0] || !scrollBar.isVisible()) {
-                        return;
-                    }
-                    double trackHeight = scrollBar.getHeight();
-                    if (trackHeight <= minThumbHeightPx) {
-                        return;
-                    }
-                    double range = scrollBar.getMax() - scrollBar.getMin();
-                    if (range <= 0) {
-                        return;
-                    }
-                    // Dolní mez visibleAmount tak, aby ScrollBarSkin vykreslil jezdec alespoň o výšce minThumbHeightPx
-                    // Horní strop 50 % dráhy zabrání stavu thumbLength == trackLength, který by zablokoval tažení
-                    double minVisibleAmount = Math.min(range * 0.5, range * (minThumbHeightPx / trackHeight));
-                    if (scrollBar.getVisibleAmount() < minVisibleAmount) {
-                        adjusting[0] = true;
-                        try {
-                            scrollBar.setVisibleAmount(minVisibleAmount);
-                        } finally {
-                            adjusting[0] = false;
-                        }
-                    }
-                };
-
-                scrollBar.visibleAmountProperty().addListener((obs, oldVal, newVal) -> enforceMinVisibleAmount.run());
-                scrollBar.heightProperty().addListener((obs, oldVal, newVal) -> enforceMinVisibleAmount.run());
-                scrollBar.maxProperty().addListener((obs, oldVal, newVal) -> enforceMinVisibleAmount.run());
-                scrollBar.minProperty().addListener((obs, oldVal, newVal) -> enforceMinVisibleAmount.run());
-                scrollBar.visibleProperty().addListener((obs, oldVal, newVal) -> {
-                    if (Boolean.TRUE.equals(newVal)) {
-                        enforceMinVisibleAmount.run();
-                    }
-                });
-
-                enforceMinVisibleAmount.run();
-            }
-        }
+        GuiUtility.enforceMinScrollBarThumbSize(scrollableControl, minThumbHeightPx);
     }
 
     public CheckBox getCheckBox(boolean isSelected) {

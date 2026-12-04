@@ -18,6 +18,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableF
 import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableFolderOperationMakerService;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableGuiModify;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.popupSevice.PopupDialogService;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Constants;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.IconManagerUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.TreeTableUtility;
@@ -386,7 +387,7 @@ public class ManualSyncController implements TaskController {
         // Pevná výška řádku odpovídající CSS (-fx-cell-size: 22px) pro rychlý a stabilní VirtualFlow
         filesTreeTable.setFixedCellSize(22.0);
         // Garantovaná minimální výška jezdce posuvníku i při desítkách tisíc položek
-        treeTableGuiModify.enforceMinScrollBarThumbSize(filesTreeTable, 16.0);
+        treeTableGuiModify.enforceMinScrollBarThumbSize(filesTreeTable, Constants.MIN_SCROLLBAR_THUMB_HEIGHT);
 
         // předáváme sloupce pro spolehlivou detekci strany v kontextovém menu bez závislosti na souřadnicích
         treeTableGuiModify.rowFormatingByOperation(filesTreeTable,

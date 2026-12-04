@@ -436,7 +436,8 @@
 /* 3. Stylování samotného jezdce (Thumb) */
 .listview_Styl1 .scroll-bar:vertical .thumb {
     -fx-background-color: -fx-color-primary1;
-    -fx-background-radius: 6px;
+    -fx-background-radius: 4px;
+    -fx-min-height: 16px;
 }
 
 
@@ -444,6 +445,10 @@
 .listview_Styl1 .scroll-bar:vertical .increment-button,
 .listview_Styl1 .scroll-bar:vertical .decrement-button {
     -fx-background-color: transparent;
+    -fx-pref-width: 12px;
+    -fx-min-height: 0px;
+    -fx-pref-height: 0px;
+    -fx-max-height: 0px;
     -fx-padding: 0; /* Zruší zabrané místo */
 }
 
@@ -749,7 +754,8 @@
 
 .folderTreeViewStyle .scroll-bar:vertical .thumb {
     -fx-background-color: -fx-color-primary1;
-    -fx-background-radius: 6px;
+    -fx-background-radius: 4px;
+    -fx-min-height: 16px;
 }
 
 .folderTreeViewStyle .scroll-bar:vertical .thumb:hover {
@@ -763,7 +769,10 @@
 .folderTreeViewStyle .scroll-bar:vertical .increment-button,
 .folderTreeViewStyle .scroll-bar:vertical .decrement-button {
     -fx-background-color: transparent;
+    -fx-pref-width: 12px;
+    -fx-min-height: 0px;
     -fx-pref-height: 0px;
+    -fx-max-height: 0px;
     -fx-padding: 0;
 }
 

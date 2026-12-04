@@ -404,7 +404,7 @@
 .scrollPainScrollBar_Styl1 .scroll-bar:vertical .thumb {
     -fx-background-color: -fx-color-primary1;
     -fx-background-radius: 4px;
-    -fx-min-height: 20px;
+    -fx-min-height: 16px;
 }
 
 /* Hover a Pressed efekty pro jezdce */

@@ -7,6 +7,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableG
 import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableShowPackageFilesService;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Utility;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
@@ -42,6 +43,9 @@ public class InsidePackageContentController {
 
         treeTableView.setRoot(rootItem);
         treeTableView.setShowRoot(false);
+        // OPRAVENO: Pevná výška řádku (odpovídá CSS -fx-cell-size: 22px) a garantovaná minimální výška jezdce posuvníku
+        treeTableView.setFixedCellSize(22.0);
+        GuiUtility.enforceMinScrollBarThumbSize(treeTableView);
         rootItem.setExpanded(true);
 
         colName.setCellFactory(CellData ->

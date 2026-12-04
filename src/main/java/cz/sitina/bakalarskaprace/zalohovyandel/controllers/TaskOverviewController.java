@@ -15,6 +15,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.services.JsonDataManagerService;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.popupSevice.RightClickMenuService;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.IconManagerUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Utility;
 import javafx.beans.property.SimpleObjectProperty;
@@ -65,6 +66,8 @@ public class TaskOverviewController {
         Label tablePlaceholder = new Label("Nejsou vytvořené úlohy!");
         tablePlaceholder.getStyleClass().add("DarkBoltHeader1");
         taskTable.setPlaceholder(tablePlaceholder);
+        // OPRAVENO: Garantovaná minimální výška jezdce posuvníku v přehledu úloh
+        GuiUtility.enforceMinScrollBarThumbSize(taskTable);
 
         btnManualSync.setTooltip(Utility.createToolTip_600ms("Vytvořit novou manuální synchronizaci."));
         btnBackup.setTooltip(Utility.createToolTip_600ms("Vytvořit novou zálohovací úlohu."));

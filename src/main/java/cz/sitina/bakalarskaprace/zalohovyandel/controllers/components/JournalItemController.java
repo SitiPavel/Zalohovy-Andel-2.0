@@ -56,6 +56,8 @@ public class JournalItemController {
                         "-fx-control-inner-background: transparent; " +
                         "-fx-padding: 0;"
         );
+        // OPRAVENO: Garantovaná minimální výška jezdce posuvníku pro seznam chybných cest v záznamu žurnálu
+        GuiUtility.enforceMinScrollBarThumbSize(errorPathsContent);
     }
 
     public void setItem(JournalItemDataPack dataPack) {

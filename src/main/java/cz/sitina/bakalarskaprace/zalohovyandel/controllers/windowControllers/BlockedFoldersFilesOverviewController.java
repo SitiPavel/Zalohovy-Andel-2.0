@@ -10,6 +10,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.BlockedTre
 import cz.sitina.bakalarskaprace.zalohovyandel.services.TableServices.TreeTableGuiModify;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.ErrorUtility;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Utility;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -77,6 +78,9 @@ public class BlockedFoldersFilesOverviewController {
         RootPathChoiser.setValue(choiceLeft);
 
         treeTableBlockedFiles.setShowRoot(false);
+        // OPRAVENO: Pevná výška řádku (odpovídá CSS -fx-cell-size: 22px) a garantovaná minimální výška jezdce posuvníku
+        treeTableBlockedFiles.setFixedCellSize(22.0);
+        GuiUtility.enforceMinScrollBarThumbSize(treeTableBlockedFiles);
         treeTableBlockedFiles.setTreeColumn(blockedFileName);
         blockedFileName.setCellValueFactory(celldata ->
                 celldata.getValue().getValue().getFileNameProperty());

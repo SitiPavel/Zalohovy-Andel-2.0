@@ -2,6 +2,7 @@ package cz.sitina.bakalarskaprace.zalohovyandel.controllers.windowControllers;
 
 import cz.sitina.bakalarskaprace.zalohovyandel.services.FileScannerService;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.WindowManager;
+import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.GuiUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.TreeBuilderUtility;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.TreeBuilderUtility.FolderNode;
 import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.Utility;
@@ -37,6 +38,12 @@ public class RootFolderFilterController {
 
     @FXML private Label lbRootPath;
     @FXML private TreeView<FolderNode> folderTreeView;
+
+    // OPRAVENO: Garantovaná minimální výška jezdce posuvníku ve stromu filtrování kořenových složek
+    @FXML
+    private void initialize() {
+        GuiUtility.enforceMinScrollBarThumbSize(folderTreeView);
+    }
 
     @FXML
     public void setChanges(ActionEvent event) {
