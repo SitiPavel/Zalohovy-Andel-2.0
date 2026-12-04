@@ -102,7 +102,7 @@ public class TreeTableBuilderService {
 
                         // 3. Vytvoříme TreeItem a propojíme s rodičem
                         TreeItem<ComparedItemOperItemRowModel> newFolderNode = new TreeItem<>(folderRow);
-                        newFolderNode.setExpanded(true); // Otevřít složku
+                        newFolderNode.setExpanded(false); // Výchozí stav složky je sbalený (šetří UI výkon a posuvník)
 
                         TreeItem<ComparedItemOperItemRowModel> parentNode = treeFilesList.get(parentKey);
                         parentNode.getChildren().add(newFolderNode);

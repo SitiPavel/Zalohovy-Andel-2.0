@@ -1,6 +1,6 @@
 ---
 name: analyze-code
-description: Slouží k hluboké analýze kódu, pochopení problému nebo vysvětlení existující logiky. Generuje pouze analytický výstup, neupravuje kód. Spouští se příkazem /analyze.
+description: Slouží k hluboké analýze firmy.
 ---
 # Code Analyzer
 

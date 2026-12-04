@@ -12,6 +12,7 @@ import cz.sitina.bakalarskaprace.zalohovyandel.services.utilities.PopupUtility;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeTableView;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 
@@ -21,6 +22,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -142,20 +145,40 @@ public class TreeTableFunctionsContextMenuService {
      * Rekurzivně rozbalí vybranou složku včetně všech jejích vnořených podsložek.
      */
     public void expandSingleFolder(TreeItem<ComparedItemOperItemRowModel> folderItem) {
+        expandSingleFolder(folderItem, null);
+    }
+
+    /**
+     * Rekurzivně rozbalí vybranou složku s dočasným odpojením kořene TreeTableView pro maximální výkon.
+     */
+    public void expandSingleFolder(TreeItem<ComparedItemOperItemRowModel> folderItem,
+                                   TreeTableView<ComparedItemOperItemRowModel> treeTable) {
         if (folderItem == null) {
             return;
         }
-        setExpandedRecursively(folderItem, true);
+        Set<TreeItem<ComparedItemOperItemRowModel>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        runWithDetachedRoot(treeTable, () -> setExpandedRecursively(folderItem, true, visited));
+        restoreFocusOnItem(treeTable, folderItem, true);
     }
 
     /**
      * Rekurzivně sbalí vybranou složku včetně všech jejích vnořených podsložek.
      */
     public void collapseSingleFolder(TreeItem<ComparedItemOperItemRowModel> folderItem) {
+        collapseSingleFolder(folderItem, null);
+    }
+
+    /**
+     * Rekurzivně sbalí vybranou složku s dočasným odpojením kořene TreeTableView pro maximální výkon.
+     */
+    public void collapseSingleFolder(TreeItem<ComparedItemOperItemRowModel> folderItem,
+                                     TreeTableView<ComparedItemOperItemRowModel> treeTable) {
         if (folderItem == null) {
             return;
         }
-        setExpandedRecursively(folderItem, false);
+        Set<TreeItem<ComparedItemOperItemRowModel>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        runWithDetachedRoot(treeTable, () -> setExpandedRecursively(folderItem, false, visited));
+        restoreFocusOnItem(treeTable, folderItem, true);
     }
 
     /**
@@ -280,30 +303,60 @@ public class TreeTableFunctionsContextMenuService {
      * Rekurzivně rozbalí všechny vybrané složky včetně všech jejich vnořených podsložek.
      */
     public void expandSelectedFolders(List<TreeItem<ComparedItemOperItemRowModel>> selectedItems) {
+        expandSelectedFolders(selectedItems, null);
+    }
+
+    /**
+     * Rekurzivně rozbalí všechny vybrané složky s dočasným odpojením kořene TreeTableView
+     * (řeší zamrzání UI při výběru velkého množství položek např. přes Ctrl+A).
+     */
+    public void expandSelectedFolders(List<TreeItem<ComparedItemOperItemRowModel>> selectedItems,
+                                      TreeTableView<ComparedItemOperItemRowModel> treeTable) {
         if (selectedItems == null || selectedItems.isEmpty()) {
             return;
         }
 
         // OPRAVENO: Defenzivní kopie seznamu pro stabilní iteraci při změnách stromu
         List<TreeItem<ComparedItemOperItemRowModel>> safeCopy = new ArrayList<>(selectedItems);
-        for (TreeItem<ComparedItemOperItemRowModel> item : safeCopy) {
-            setExpandedRecursively(item, true);
-        }
+        TreeItem<ComparedItemOperItemRowModel> anchorItem = safeCopy.get(0);
+        Set<TreeItem<ComparedItemOperItemRowModel>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        runWithDetachedRoot(treeTable, () -> {
+            for (TreeItem<ComparedItemOperItemRowModel> item : safeCopy) {
+                setExpandedRecursively(item, true, visited);
+            }
+        });
+        restoreFocusOnItem(treeTable, anchorItem, false);
     }
 
     /**
      * Rekurzivně sbalí všechny vybrané složky včetně všech jejich vnořených podsložek.
      */
     public void collapseSelectedFolders(List<TreeItem<ComparedItemOperItemRowModel>> selectedItems) {
+        collapseSelectedFolders(selectedItems, null);
+    }
+
+    /**
+     * Rekurzivně sbalí všechny vybrané složky s dočasným odpojením kořene TreeTableView
+     * (řeší zamrzání UI při výběru velkého množství položek např. přes Ctrl+A).
+     */
+    public void collapseSelectedFolders(List<TreeItem<ComparedItemOperItemRowModel>> selectedItems,
+                                        TreeTableView<ComparedItemOperItemRowModel> treeTable) {
         if (selectedItems == null || selectedItems.isEmpty()) {
             return;
         }
 
         // OPRAVENO: Defenzivní kopie seznamu pro stabilní iteraci při změnách stromu
         List<TreeItem<ComparedItemOperItemRowModel>> safeCopy = new ArrayList<>(selectedItems);
-        for (TreeItem<ComparedItemOperItemRowModel> item : safeCopy) {
-            setExpandedRecursively(item, false);
-        }
+        TreeItem<ComparedItemOperItemRowModel> anchorItem = safeCopy.get(0);
+        Set<TreeItem<ComparedItemOperItemRowModel>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        runWithDetachedRoot(treeTable, () -> {
+            for (TreeItem<ComparedItemOperItemRowModel> item : safeCopy) {
+                setExpandedRecursively(item, false, visited);
+            }
+        });
+        restoreFocusOnItem(treeTable, anchorItem, false);
     }
 
     /**
@@ -425,19 +478,68 @@ public class TreeTableFunctionsContextMenuService {
     }
 
     /**
+     * Provede hromadnou úpravu stromu s dočasným odpojením kořene od TreeTableView.
+     * Zabrání kaskádě tisíců TreeModificationEventů, layout průchodů a přepočtů SelectionModelu.
+     */
+    private void runWithDetachedRoot(TreeTableView<ComparedItemOperItemRowModel> treeTable, Runnable action) {
+        if (treeTable == null) {
+            action.run();
+            return;
+        }
+
+        TreeItem<ComparedItemOperItemRowModel> root = treeTable.getRoot();
+        if (root == null) {
+            action.run();
+            return;
+        }
+
+        // Vyčištění výběru zamezí kvadratickému přepočtu indexů v MultipleSelectionModelu
+        treeTable.getSelectionModel().clearSelection();
+        treeTable.setRoot(null);
+        try {
+            action.run();
+        } finally {
+            treeTable.setRoot(root);
+        }
+    }
+
+    /**
+     * Po znovupřipojení kořene udrží pohled na cílovém uzlu (aby se tabulka nevrátila vždy na úplný začátek).
+     */
+    private void restoreFocusOnItem(TreeTableView<ComparedItemOperItemRowModel> treeTable,
+                                    TreeItem<ComparedItemOperItemRowModel> targetItem,
+                                    boolean selectTarget) {
+        if (treeTable == null || targetItem == null) {
+            return;
+        }
+        int rowIndex = treeTable.getRow(targetItem);
+        if (rowIndex >= 0) {
+            if (selectTarget) {
+                treeTable.getSelectionModel().select(rowIndex);
+            }
+            treeTable.scrollTo(Math.max(0, rowIndex - 3));
+        }
+    }
+
+    /**
      * Pomocná rekurzivní metoda pro nastavení stavu expanded pro uzel a všechny jeho poduzly.
      * Soubory (položky které nejsou složky nebo nemají potomky) přeskočí.
+     * Množina visited zajistí, že při výběru rodiče i potomků (např. Ctrl+A) se každý uzel zpracuje nejvýše jednou.
      */
-    private void setExpandedRecursively(TreeItem<ComparedItemOperItemRowModel> item, boolean expanded) {
-        if (item == null) {
+    private void setExpandedRecursively(TreeItem<ComparedItemOperItemRowModel> item,
+                                        boolean expanded,
+                                        Set<TreeItem<ComparedItemOperItemRowModel>> visited) {
+        if (item == null || !visited.add(item)) {
             return;
         }
 
         boolean isFolder = (item.getValue() != null && item.getValue().isDirectory()) || !item.isLeaf();
         if (isFolder) {
-            item.setExpanded(expanded);
+            if (item.isExpanded() != expanded) {
+                item.setExpanded(expanded);
+            }
             for (TreeItem<ComparedItemOperItemRowModel> child : item.getChildren()) {
-                setExpandedRecursively(child, expanded);
+                setExpandedRecursively(child, expanded, visited);
             }
         }
     }

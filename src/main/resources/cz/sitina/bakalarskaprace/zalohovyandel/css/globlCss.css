@@ -403,7 +403,8 @@
 .fileItemTableWindowStyl1 .scroll-bar:vertical .thumb,
 .scrollPainScrollBar_Styl1 .scroll-bar:vertical .thumb {
     -fx-background-color: -fx-color-primary1;
-    -fx-background-radius: 6px;
+    -fx-background-radius: 4px;
+    -fx-min-height: 20px;
 }
 
 /* Hover a Pressed efekty pro jezdce */
@@ -431,7 +432,10 @@
 .scrollPainScrollBar_Styl1 .scroll-bar:vertical .increment-button,
 .scrollPainScrollBar_Styl1 .scroll-bar:vertical .decrement-button {
     -fx-background-color: transparent;
+    -fx-pref-width: 12px;
+    -fx-min-height: 0px;
     -fx-pref-height: 0px;
+    -fx-max-height: 0px;
     -fx-padding: 0;
 }
 

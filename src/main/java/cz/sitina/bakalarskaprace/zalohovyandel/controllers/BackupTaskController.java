@@ -202,6 +202,10 @@ public class BackupTaskController implements TaskController {
 
         // nastavení ROOT
         filesTreeTable.setShowRoot(false);
+        // Pevná výška řádku odpovídající CSS (-fx-cell-size: 22px) pro rychlý a stabilní VirtualFlow
+        filesTreeTable.setFixedCellSize(22.0);
+        // Garantovaná minimální výška jezdce posuvníku i při desítkách tisíc položek
+        treeTableGuiModify.enforceMinScrollBarThumbSize(filesTreeTable, 16.0);
         masterRoot = new TreeItem<>(new ComparedItemOperItemRowModel(
                 new FileItemModel("/"),
                 CompareOperations.FOLDER_UNEVEN,

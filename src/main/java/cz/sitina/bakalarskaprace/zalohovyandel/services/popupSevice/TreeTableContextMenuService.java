@@ -126,9 +126,9 @@ public class TreeTableContextMenuService {
 
         List<RightClickMenuItem> menuItems;
         if (isMultiSelect) {
-            menuItems = createMultiSelectionMenu(selectedItems, side, currentTask, onBlockChanged, refreshStatistics);
+            menuItems = createMultiSelectionMenu(selectedItems, treeTable, side, currentTask, onBlockChanged, refreshStatistics);
         } else {
-            menuItems = createSingleSelectionMenu(row.getTreeItem(), side, currentTask, onBlockChanged, refreshStatistics);
+            menuItems = createSingleSelectionMenu(row.getTreeItem(), treeTable, side, currentTask, onBlockChanged, refreshStatistics);
         }
 
         if (!menuItems.isEmpty()) {
@@ -137,6 +137,7 @@ public class TreeTableContextMenuService {
     }
 
     private List<RightClickMenuItem> createSingleSelectionMenu(TreeItem<ComparedItemOperItemRowModel> treeItem,
+                                                               TreeTableView<ComparedItemOperItemRowModel> treeTable,
                                                                ColumnSide clickedSide,
                                                                TaskModel taskModel,
                                                                Runnable onBlockChanged,
@@ -208,11 +209,11 @@ public class TreeTableContextMenuService {
         // 4. Sbalit / Rozbalit vše ve vybraných složkách
         if (isFolder) {
             items.add(new RightClickMenuItem("Rozbalit všechny podsložky", iconManager.getFolderOpened(), () -> {
-                functionsService.expandSingleFolder(treeItem);
+                functionsService.expandSingleFolder(treeItem, treeTable);
             }));
 
             items.add(new RightClickMenuItem("Sbalit všechny podsložky", iconManager.getFolderClosed(), () -> {
-                functionsService.collapseSingleFolder(treeItem);
+                functionsService.collapseSingleFolder(treeItem, treeTable);
             }));
         }
 
@@ -232,6 +233,7 @@ public class TreeTableContextMenuService {
     }
 
     private List<RightClickMenuItem> createMultiSelectionMenu(List<TreeItem<ComparedItemOperItemRowModel>> selectedItems,
+                                                              TreeTableView<ComparedItemOperItemRowModel> treeTable,
                                                               ColumnSide clickedSide,
                                                               TaskModel taskModel,
                                                               Runnable onBlockChanged,
@@ -250,11 +252,11 @@ public class TreeTableContextMenuService {
 
         // 3. Sbalit / Rozbalit vše ve vybraných složkách
         items.add(new RightClickMenuItem("Rozbalit vybrané složky", iconManager.getFolderOpened(), () -> {
-            functionsService.expandSelectedFolders(selectedItems);
+            functionsService.expandSelectedFolders(selectedItems, treeTable);
         }));
 
         items.add(new RightClickMenuItem("Sbalit vybrané složky", iconManager.getFolderClosed(), () -> {
-            functionsService.collapseSelectedFolders(selectedItems);
+            functionsService.collapseSelectedFolders(selectedItems, treeTable);
         }));
 
         // 4. Trvale přidat do blokovaných souborů
